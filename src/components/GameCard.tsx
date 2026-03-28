@@ -75,12 +75,13 @@ export function GameCard({ id, title, description, price, image }: GameCardProps
 
       console.log('İşlem başarılı, Hash:', txHash);
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Satın alma işlemi başarısız oldu:', error);
 
       // Kullanıcıya (ve sana) hatanın nedenini gösteren bir uyarı ekliyoruz
       // Viem hatalarında asıl sebep genelde error.shortMessage içindedir
-      const errorMessage = error?.shortMessage || error?.message || "Bilinmeyen bir hata oluştu";
+      const errorWithFallback = error as { shortMessage?: string; message?: string };
+      const errorMessage = errorWithFallback?.shortMessage || errorWithFallback?.message || "Bilinmeyen bir hata oluştu";
       alert(`İşlem iptal edildi veya başarısız: ${errorMessage}`);
     }
   };
