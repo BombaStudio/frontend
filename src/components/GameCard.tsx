@@ -1,7 +1,14 @@
 'use client';
 
 import React from 'react';
-import { useAccount, useReadContract, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import {
+  useAccount,
+  useReadContract,
+  useWriteContract,
+  useWaitForTransactionReceipt,
+  useChainId,
+  useSwitchChain
+} from 'wagmi';
 import { GAME_STORE_ABI, GAME_STORE_ADDRESS } from '../lib/constants';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +27,11 @@ interface GameCardProps {
 
 export function GameCard({ id, title, description, price, image }: GameCardProps) {
   const { address, isConnected } = useAccount();
-  const { writeContract, data: hash, isPending } = useWriteContract();
+  const chainId = useChainId();
+  const { switchChainAsync, isPending: isSwitching } = useSwitchChain();
+
+  // ÇÖZÜM: writeContract yerine writeContractAsync kullanıyoruz
+  const { writeContractAsync, data: hash, isPending: isWriting } = useWriteContract();
 
   const { data: hasAccess, refetch: refetchAccess } = useReadContract({
     address: GAME_STORE_ADDRESS as `0x${string}`,
@@ -39,7 +50,6 @@ export function GameCard({ id, title, description, price, image }: GameCardProps
     }
   });
 
-  // Refetch access after successful transaction
   React.useEffect(() => {
     if (!isWaitingForTransaction && hash) {
       refetchAccess();
@@ -48,19 +58,34 @@ export function GameCard({ id, title, description, price, image }: GameCardProps
 
   const handleBuy = async () => {
     if (!isConnected) return;
-    
+
     try {
-      writeContract({
+      if (chainId !== 10143 && switchChainAsync) {
+        await switchChainAsync({ chainId: 10143 });
+      }
+
+      // writeContractAsync ile işlemi bekliyor ve olası hataları doğrudan catch bloğuna düşürüyoruz
+      const txHash = await writeContractAsync({
         address: GAME_STORE_ADDRESS as `0x${string}`,
         abi: GAME_STORE_ABI,
         functionName: 'buyGame',
         args: [BigInt(id)],
         value: parseEther(price),
       });
-    } catch (error) {
-      console.error('Transaction error:', error);
+
+      console.log('İşlem başarılı, Hash:', txHash);
+
+    } catch (error: any) {
+      console.error('Satın alma işlemi başarısız oldu:', error);
+
+      // Kullanıcıya (ve sana) hatanın nedenini gösteren bir uyarı ekliyoruz
+      // Viem hatalarında asıl sebep genelde error.shortMessage içindedir
+      const errorMessage = error?.shortMessage || error?.message || "Bilinmeyen bir hata oluştu";
+      alert(`İşlem iptal edildi veya başarısız: ${errorMessage}`);
     }
   };
+
+  const isProcessing = isWriting || isWaitingForTransaction || isSwitching;
 
   return (
     <Card className="overflow-hidden flex flex-col h-full hover:shadow-lg transition-shadow duration-300 bg-card/50 backdrop-blur">
@@ -94,12 +119,12 @@ export function GameCard({ id, title, description, price, image }: GameCardProps
               <a href={`/game/${id}`}>Launch Game</a>
             </Button>
           ) : (
-            <Button 
-              className="w-full" 
-              onClick={handleBuy} 
-              disabled={isPending || isWaitingForTransaction}
+            <Button
+              className="w-full"
+              onClick={handleBuy}
+              disabled={isProcessing}
             >
-              {isPending || isWaitingForTransaction ? (
+              {isProcessing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   Processing...

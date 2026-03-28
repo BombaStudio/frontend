@@ -1,3 +1,6 @@
+// En üste ekliyoruz
+'use client';
+
 import { http, createConfig } from 'wagmi';
 import { defineChain } from 'viem';
 import { injected } from 'wagmi/connectors';
@@ -27,7 +30,10 @@ export const config = createConfig({
     }),
   ],
   transports: {
-    [monadTestnet.id]: http(process.env.NEXT_PUBLIC_MONAD_RPC_URL || 'https://testnet-rpc.monad.xyz'),
+    // Önceki adımdaki RPC spam engelleyici batch ayarını koruyoruz
+    [monadTestnet.id]: http(process.env.NEXT_PUBLIC_MONAD_RPC_URL || 'https://testnet-rpc.monad.xyz', {
+      batch: true,
+    }),
   },
   ssr: true,
 });

@@ -1,27 +1,27 @@
-export const GAME_STORE_ADDRESS = "0x432f6c5a8a03adbe6f723a0ca7fbe5de2d76bcb2";
+export const GAME_STORE_ADDRESS = "0x0825B616bB03eD56346bB7920AD6Ee4A2c8C409e";
 
 export const GAMES = [
-  {
-    id: 1,
-    title: "Neon Protocol",
-    description: "Hack the city, survive the night. A high-octane cyberpunk adventure in the heart of Neo-Kyoto.",
-    price: "0.1",
-    image: "/images/cyberpunk.png"
-  },
-  {
-    id: 2,
-    title: "Ascension of the Dragon King",
-    description: "An epic high-fantasy journey where you master ancient magic to reclaim a fallen kingdom.",
-    price: "0.5",
-    image: "/images/fantasy.png"
-  },
-  {
-    id: 3,
-    title: "Stargazers: Cosmic Frontiers",
-    description: "Explore the unknown reaches of the nebula, mine rare resources, and build your interstellar empire.",
-    price: "1.2",
-    image: "/images/space.png"
-  }
+    {
+        id: 1,
+        title: "Neon Protocol",
+        description: "Hack the city, survive the night. A high-octane cyberpunk adventure in the heart of Neo-Kyoto.",
+        price: "0.1",
+        image: "/images/cyberpunk.png"
+    },
+    {
+        id: 2,
+        title: "Ascension of the Dragon King",
+        description: "An epic high-fantasy journey where you master ancient magic to reclaim a fallen kingdom.",
+        price: "0.5",
+        image: "/images/fantasy.png"
+    },
+    {
+        id: 3,
+        title: "Stargazers: Cosmic Frontiers",
+        description: "Explore the unknown reaches of the nebula, mine rare resources, and build your interstellar empire.",
+        price: "1.2",
+        image: "/images/space.png"
+    }
 ];
 
 export const GAME_STORE_ABI = [
